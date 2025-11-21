@@ -70,11 +70,14 @@ const FixLeafletIcon = () => {
   return null;
 };
 
+import { useLanguage } from '@/contexts/LanguageContext';
+
 interface MapDisplayProps {
   onDistanceChange?: (distance: number) => void;
 }
 
 export const MapDisplay: React.FC<MapDisplayProps> = ({ onDistanceChange }) => {
+  const { t } = useLanguage();
   const [isMounted, setIsMounted] = useState(false);
   const [startPoint, setStartPoint] = useState<LatLng | null>(null);
   const [endPoint, setEndPoint] = useState<LatLng | null>(null);
@@ -162,7 +165,7 @@ export const MapDisplay: React.FC<MapDisplayProps> = ({ onDistanceChange }) => {
   if (!isMounted) {
     return (
       <div className="w-full h-[400px] bg-gray-100 rounded-2xl flex items-center justify-center text-gray-400">
-        Loading Map...
+        {t('mapLoading')}
       </div>
     );
   }
@@ -172,12 +175,12 @@ export const MapDisplay: React.FC<MapDisplayProps> = ({ onDistanceChange }) => {
       {/* Search Overlay */}
       <div className="absolute top-4 left-4 right-4 z-[1000] flex flex-col gap-2 sm:flex-row sm:gap-4 max-w-2xl">
         <LocationSearch 
-          placeholder="Search Start Point..." 
+          placeholder={t('searchStart')}
           onSelectLocation={(lat, lng) => handleLocationSelect(lat, lng, 'start')}
           className="flex-1 shadow-md rounded-xl"
         />
         <LocationSearch 
-          placeholder="Search Destination..." 
+          placeholder={t('searchEnd')}
           onSelectLocation={(lat, lng) => handleLocationSelect(lat, lng, 'end')}
           className="flex-1 shadow-md rounded-xl"
         />

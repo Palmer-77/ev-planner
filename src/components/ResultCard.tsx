@@ -1,65 +1,71 @@
 import React from 'react';
-import { Battery, Zap, Calendar, AlertTriangle } from 'lucide-react';
+import { CalculationResult } from '@/types';
+import { Battery, Zap, AlertTriangle, Calendar } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ResultCardProps {
-  remainingBattery: number;
-  remainingRange: number;
-  energyUsed: number;
-  daysPerCharge?: number;
-  isPossible: boolean;
+  result: CalculationResult | null;
 }
 
-export const ResultCard: React.FC<ResultCardProps> = ({
-  remainingBattery,
-  remainingRange,
-  energyUsed,
-  daysPerCharge,
-  isPossible,
-}) => {
+export const ResultCard: React.FC<ResultCardProps> = ({ result }) => {
+  const { t } = useLanguage();
+
+  if (!result) return null;
+
+  const isLowBattery = result.remainingBattery < 20;
+
   return (
-    <div className="bg-white rounded-2xl shadow-xl p-6 border border-gray-100">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">Calculation Results</h3>
-      
-      {!isPossible && (
-        <div className="mb-4 p-3 bg-red-50 text-red-700 rounded-lg flex items-center gap-2">
-          <AlertTriangle className="w-5 h-5" />
-          <span className="text-sm font-medium">Warning: Battery insufficient for this trip!</span>
+    <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 animate-fade-in">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Energy Consumption */}
+        <div className="bg-blue-50 p-4 rounded-xl space-y-2">
+          <div className="flex items-center gap-2 text-blue-700">
+            <Zap className="w-5 h-5" />
+            <span className="font-medium">{t('estimatedConsumption')}</span>
+          </div>
+          <p className="text-3xl font-bold text-blue-900">
+            {result.energyConsumed.toFixed(1)} <span className="text-lg font-normal">{t('kWh')}</span>
+          </p>
+          <p className="text-sm text-blue-600">
+            {t('batteryUsed')}: {result.batteryPercentageUsed.toFixed(1)}%
+          </p>
+        </div>
+
+        {/* Remaining Battery / Days */}
+        <div className={`p-4 rounded-xl space-y-2 ${isLowBattery ? 'bg-red-50' : 'bg-green-50'}`}>
+          <div className={`flex items-center gap-2 ${isLowBattery ? 'text-red-700' : 'text-green-700'}`}>
+            {result.daysPerCharge ? (
+              <Calendar className="w-5 h-5" />
+            ) : (
+              <Battery className="w-5 h-5" />
+            )}
+            <span className="font-medium">
+              {result.daysPerCharge ? t('daysPerCharge') : t('remainingBattery')}
+            </span>
+          </div>
+          
+          <p className={`text-3xl font-bold ${isLowBattery ? 'text-red-900' : 'text-green-900'}`}>
+            {result.daysPerCharge 
+              ? `${result.daysPerCharge.toFixed(1)} ${t('days')}`
+              : `${result.remainingBattery.toFixed(1)}%`
+            }
+          </p>
+          
+          {!result.daysPerCharge && (
+            <p className={`text-sm ${isLowBattery ? 'text-red-600' : 'text-green-600'}`}>
+              {t('remainingRange')}: ~{result.remainingRange.toFixed(0)} {t('km')}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Warning Message */}
+      {isLowBattery && (
+        <div className="mt-4 p-3 bg-red-100 text-red-700 rounded-lg flex items-center gap-2 text-sm font-medium">
+          <AlertTriangle className="w-4 h-4" />
+          {t('chargeWarning')}
         </div>
       )}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Battery Status */}
-        <div className={`p-4 rounded-xl ${isPossible ? 'bg-green-50 text-green-900' : 'bg-red-50 text-red-900'}`}>
-          <div className="flex items-center gap-2 mb-2">
-            <Battery className="w-5 h-5" />
-            <span className="text-sm font-medium">Remaining Battery</span>
-          </div>
-          <div className="text-2xl font-bold">{remainingBattery}%</div>
-          <div className="text-sm opacity-80">~{remainingRange} km range left</div>
-        </div>
-
-        {/* Energy Used */}
-        <div className="p-4 rounded-xl bg-blue-50 text-blue-900">
-          <div className="flex items-center gap-2 mb-2">
-            <Zap className="w-5 h-5" />
-            <span className="text-sm font-medium">Energy Consumption</span>
-          </div>
-          <div className="text-2xl font-bold">{energyUsed} kWh</div>
-          <div className="text-sm opacity-80">Estimated usage</div>
-        </div>
-
-        {/* Routine Commute (Optional) */}
-        {daysPerCharge !== undefined && (
-          <div className="p-4 rounded-xl bg-purple-50 text-purple-900 md:col-span-2">
-            <div className="flex items-center gap-2 mb-2">
-              <Calendar className="w-5 h-5" />
-              <span className="text-sm font-medium">Routine Commute</span>
-            </div>
-            <div className="text-2xl font-bold">{daysPerCharge} Days</div>
-            <div className="text-sm opacity-80">per full charge (based on daily distance)</div>
-          </div>
-        )}
-      </div>
     </div>
   );
 };

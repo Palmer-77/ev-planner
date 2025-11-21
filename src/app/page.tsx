@@ -1,53 +1,53 @@
+
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import { CalculatorForm } from '@/components/CalculatorForm';
 import { ResultCard } from '@/components/ResultCard';
 import { MapDisplay } from '@/components/MapDisplay';
+import { evModels } from '@/data/ev-models';
 import { calculateTrip, calculateDaysPerCharge } from '@/utils/calculator';
-import { EVModel } from '@/types';
+import { CalculationResult } from '@/types';
 import { Zap } from 'lucide-react';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function Home() {
-  const [result, setResult] = useState<{
-    remainingBattery: number;
-    remainingRange: number;
-    energyUsed: number;
-    daysPerCharge?: number;
-    isPossible: boolean;
-  } | null>(null);
-  
-  const [mapDistance, setMapDistance] = useState<number | undefined>(undefined);
+  const { t } = useLanguage();
+  const [result, setResult] = useState<CalculationResult | null>(null);
+  const [mapDistance, setMapDistance] = useState<number>(0);
 
-  const handleCalculate = useCallback(
-    (
-      ev: EVModel,
-      distance: number,
-      battery: number,
-      isRoutine: boolean,
-      dailyDistance: number
-    ) => {
-      if (isRoutine) {
-        const days = calculateDaysPerCharge(ev, dailyDistance);
-        // For routine, we also show a "sample" trip result for one day
-        const tripResult = calculateTrip(ev, dailyDistance / 2, 100); // Assuming 100% start for calculation basis
-        setResult({
-          remainingBattery: tripResult.remainingBattery, // Not really relevant for routine but keeps type happy
-          remainingRange: tripResult.remainingRange,
-          energyUsed: tripResult.energyUsed,
-          daysPerCharge: days,
-          isPossible: true,
-        });
-      } else {
-        const tripResult = calculateTrip(ev, distance, battery);
-        setResult({
-          ...tripResult,
-          daysPerCharge: undefined,
-        });
-      }
-    },
-    []
-  );
+  const handleCalculate = (
+    modelId: string,
+    distance: number,
+    isRoutine: boolean,
+    initialBattery: number
+  ) => {
+    const model = evModels.find((m) => m.id === modelId);
+    if (!model) return;
+
+    if (isRoutine) {
+      // For routine, distance is daily distance
+      const days = calculateDaysPerCharge(model, distance);
+      setResult({
+        energyConsumed: (distance * model.efficiency) / 1000, // Rough estimate for one day
+        batteryPercentageUsed: ((distance * model.efficiency) / 1000 / model.batteryCapacity) * 100,
+        remainingBattery: 100, // Not relevant for days calculation
+        remainingRange: 0, // Not relevant
+        daysPerCharge: days,
+      });
+    } else {
+      // One-way trip
+      const tripResult = calculateTrip(model, distance, initialBattery);
+      setResult({
+        energyConsumed: tripResult.energyUsed,
+        batteryPercentageUsed: tripResult.batteryPercentageUsed,
+        remainingBattery: tripResult.remainingBattery,
+        remainingRange: tripResult.remainingRange,
+        daysPerCharge: undefined,
+      });
+    }
+  };
 
   return (
     <main className="min-h-screen bg-gray-50 pb-12">
@@ -56,12 +56,13 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2 text-blue-600">
             <Zap className="w-8 h-8 fill-current" />
-            <h1 className="text-xl font-bold tracking-tight">EV Planner TH</h1>
+            <h1 className="text-xl font-bold tracking-tight">{t('title')}</h1>
           </div>
           <nav className="hidden md:flex gap-6 text-sm font-medium text-gray-600">
-            <a href="#" className="hover:text-blue-600 transition-colors">Calculator</a>
-            <a href="#" className="hover:text-blue-600 transition-colors">Stations</a>
-            <a href="#" className="hover:text-blue-600 transition-colors">EV Database</a>
+            <a href="#" className="hover:text-blue-600 transition-colors">{t('nav.calculator')}</a>
+            <a href="#" className="hover:text-blue-600 transition-colors">{t('nav.stations')}</a>
+            <a href="#" className="hover:text-blue-600 transition-colors">{t('nav.ev_database')}</a>
+            <LanguageSwitcher />
           </nav>
         </div>
       </header>
@@ -77,7 +78,7 @@ export default function Home() {
             
             {result && (
               <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <ResultCard {...result} />
+                <ResultCard result={result} />
               </div>
             )}
           </div>
@@ -88,11 +89,8 @@ export default function Home() {
               <MapDisplay onDistanceChange={setMapDistance} />
             </div>
             <div className="mt-4 p-4 bg-blue-50 rounded-xl text-sm text-blue-800">
-              <p className="font-semibold mb-1">💡 Pro Tip:</p>
-              <p>
-                Click on the map to set your <strong>Start</strong> and <strong>End</strong> points. 
-                The distance will be automatically calculated (approx. driving distance) and applied to the calculator.
-              </p>
+              <p className="font-semibold mb-1">{t('proTip.title')}</p>
+              <p dangerouslySetInnerHTML={{ __html: t('proTip.content') }} />
             </div>
           </div>
         </div>

@@ -23,3 +23,11 @@ export interface ChargingStation {
     status: 'Available' | 'Occupied' | 'Offline';
   }[];
 }
+
+export interface CalculationResult {
+  energyConsumed: number;
+  batteryPercentageUsed: number;
+  remainingBattery: number;
+  remainingRange: number;
+  daysPerCharge?: number;
+}
