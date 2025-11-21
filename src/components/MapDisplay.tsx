@@ -70,6 +70,7 @@ const FixLeafletIcon = () => {
   return null;
 };
 
+import { ChargingStation } from '@/db/schema';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 interface MapDisplayProps {
@@ -82,12 +83,35 @@ export const MapDisplay: React.FC<MapDisplayProps> = ({ onDistanceChange }) => {
   const [startPoint, setStartPoint] = useState<LatLng | null>(null);
   const [endPoint, setEndPoint] = useState<LatLng | null>(null);
   const [mapCenter, setMapCenter] = useState<LatLng | null>(null);
-
   const [routePath, setRoutePath] = useState<LatLng[] | null>(null);
+  
+  const [apiStations, setApiStations] = useState<ChargingStation[]>([]);
+  const [isLoadingStations, setIsLoadingStations] = useState(false);
+  const [stationError, setStationError] = useState<string | null>(null);
 
   useEffect(() => {
     setIsMounted(true);
+    loadStations();
   }, []);
+
+  const loadStations = async () => {
+    setIsLoadingStations(true);
+    setStationError(null);
+    try {
+      // Fetch from database API instead of OpenChargeMap
+      const response = await fetch('/api/stations');
+      if (!response.ok) {
+        throw new Error('Failed to fetch stations from database');
+      }
+      const data = await response.json();
+      setApiStations(data.stations || []);
+    } catch (error) {
+      console.error('Failed to load stations:', error);
+      setStationError('genericError');
+    } finally {
+      setIsLoadingStations(false);
+    }
+  };
 
   const handleMapClick = (latlng: LatLng) => {
     if (!startPoint) {
@@ -186,6 +210,16 @@ export const MapDisplay: React.FC<MapDisplayProps> = ({ onDistanceChange }) => {
         />
       </div>
 
+      {/* Error Notification */}
+      {stationError && (
+        <div className="absolute bottom-4 left-4 right-4 z-[1000] bg-yellow-50 border border-yellow-200 p-3 rounded-xl shadow-lg flex items-center justify-between animate-in slide-in-from-bottom-2">
+          <div className="text-sm text-yellow-800">
+            <span className="font-bold">⚠️ Unable to Load Stations</span>
+            <p className="text-xs mt-1">Could not load charging stations from database. Please try again later.</p>
+          </div>
+        </div>
+      )}
+
       <FixLeafletIcon />
       <MapContainer
         center={[13.7563, 100.5018]} // Bangkok
@@ -225,26 +259,50 @@ export const MapDisplay: React.FC<MapDisplayProps> = ({ onDistanceChange }) => {
           />
         )}
 
-        {stations.map((station) => (
-          <Marker key={station.id} position={[station.latitude, station.longitude]}>
-            <Popup>
-              <div className="p-1">
-                <h3 className="font-bold text-sm">{station.name}</h3>
-                <p className="text-xs text-gray-600">{station.provider}</p>
-                <div className="mt-2 space-y-1">
-                  {station.connectors.map((c, idx) => (
-                    <div key={idx} className="flex justify-between text-xs">
-                      <span className="font-medium">{c.type}</span>
-                      <span className={c.status === 'Available' ? 'text-green-600' : 'text-red-600'}>
-                        {c.status}
-                      </span>
+        {/* Database Stations */}
+        {apiStations.map((station) => {
+          const lat = parseFloat(station.latitude);
+          const lng = parseFloat(station.longitude);
+          const connectorTypes = station.connectorTypes as string[] | null;
+          
+          return (
+            <Marker key={station.id} position={[lat, lng]}>
+              <Popup>
+                <div className="p-1 min-w-[200px]">
+                  <h3 className="font-bold text-sm">{station.name}</h3>
+                  <p className="text-xs text-gray-600 mb-2">
+                    {station.evNetwork || 'Unknown Network'}
+                  </p>
+                  
+                  {station.address && (
+                    <p className="text-xs text-gray-500 mb-2">
+                      📍 {station.address}
+                      {station.city && `, ${station.city}`}
+                      {station.state && ` ${station.state}`}
+                    </p>
+                  )}
+                  
+                  {connectorTypes && connectorTypes.length > 0 && (
+                    <div className="space-y-1 max-h-[100px] overflow-y-auto">
+                      <p className="text-xs font-medium text-gray-700">Connectors:</p>
+                      {connectorTypes.map((type, idx) => (
+                        <div key={idx} className="flex justify-between text-xs border-b border-gray-100 pb-1 last:border-0">
+                          <span className="font-medium">{type}</span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  )}
+                  
+                  <div className="mt-2 pt-2 border-t border-gray-100 text-xs text-gray-500">
+                    <span className="inline-block px-2 py-1 bg-blue-50 text-blue-700 rounded">
+                      {station.accessType || 'Public'}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </Popup>
-          </Marker>
-        ))}
+              </Popup>
+            </Marker>
+          );
+        })}
       </MapContainer>
       
       {/* Instructions Overlay */}

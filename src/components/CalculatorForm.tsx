@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { evModels } from '@/data/ev-models';
 import { Car, MapPin, Battery, Settings, Info, Zap } from 'lucide-react';
-
+import { EVModel } from '@/types';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 interface CalculatorFormProps {
@@ -14,14 +13,16 @@ interface CalculatorFormProps {
     initialBattery: number
   ) => void;
   externalDistance?: number;
+  evModels: EVModel[];
 }
 
 export const CalculatorForm: React.FC<CalculatorFormProps> = ({
   onCalculate,
   externalDistance,
+  evModels,
 }) => {
   const { t } = useLanguage();
-  const [selectedModel, setSelectedModel] = useState<string>(evModels[0].id);
+  const [selectedModel, setSelectedModel] = useState<string>(evModels[0]?.id || '');
   const [distance, setDistance] = useState<string>('');
   const [isRoutine, setIsRoutine] = useState<boolean>(false);
   const [initialBattery, setInitialBattery] = useState<string>('100');

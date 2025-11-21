@@ -35,6 +35,21 @@ export const locales = {
     'nav.stations': 'สถานีชาร์จ',
     'nav.ev_database': 'ข้อมูลรถ EV',
 
+    // EV Database
+    'evdb.title': 'ฐานข้อมูลรถยนต์ไฟฟ้า',
+    'evdb.subtitle': 'ค้นหาและเปรียบเทียบรถยนต์ไฟฟ้าทุกรุ่น',
+    'evdb.search': 'ค้นหายี่ห้อ รุ่น หรือปี...',
+    'evdb.loading': 'กำลังโหลดข้อมูล...',
+    'evdb.noResults': 'ไม่พบข้อมูลรถยนต์ไฟฟ้า',
+    'evdb.models': 'รุ่น',
+    'evdb.battery': 'แบตเตอรี่',
+    'evdb.range': 'ระยะทาง',
+    'evdb.acCharging': 'ชาร์จ AC',
+    'evdb.dcCharging': 'ชาร์จ DC',
+    'evdb.efficiency': 'ประสิทธิภาพ',
+    'evdb.year': 'ปี',
+    'evdb.specifications': 'ข้อมูลจำเพาะ',
+
     // Pro Tip
     'proTip.title': '💡 เคล็ดลับ:',
     'proTip.content': 'คลิกบนแผนที่เพื่อกำหนดจุด <strong>เริ่มต้น</strong> และ <strong>ปลายทาง</strong> ระบบจะคำนวณระยะทางให้อัตโนมัติ',
@@ -74,6 +89,21 @@ export const locales = {
     'nav.calculator': 'Calculator',
     'nav.stations': 'Stations',
     'nav.ev_database': 'EV Database',
+
+    // EV Database
+    'evdb.title': 'Electric Vehicle Database',
+    'evdb.subtitle': 'Search and compare all EV models',
+    'evdb.search': 'Search by make, model, or year...',
+    'evdb.loading': 'Loading data...',
+    'evdb.noResults': 'No electric vehicles found',
+    'evdb.models': 'Models',
+    'evdb.battery': 'Battery',
+    'evdb.range': 'Range',
+    'evdb.acCharging': 'AC Charging',
+    'evdb.dcCharging': 'DC Charging',
+    'evdb.efficiency': 'Efficiency',
+    'evdb.year': 'Year',
+    'evdb.specifications': 'Specifications',
 
     // Pro Tip
     'proTip.title': '💡 Pro Tip:',
